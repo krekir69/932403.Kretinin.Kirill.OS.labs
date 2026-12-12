@@ -8,6 +8,7 @@
 #include <linux/workqueue.h>   
 #include <linux/random.h>   
 #include <linux/delay.h> 
+#include <linux/ktime.h>
 
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("TSU Student");
@@ -52,24 +53,21 @@ static void tsu_work_handler(struct work_struct *work) {
     
     pr_info("Work %u finished successfully\n", item->id);
 }
-static ssize_t procfile_read(struct file *file, char __user *buffer,
-                             size_t buffer_length, loff_t *offset) {
-    char message[128];
-    size_t length;
-    unsigned long uptime_seconds = jiffies / HZ;
-
-    if (*offset != 0)
+static ssize_t proc_read(struct file *f, char __user *buf, size_t len, loff_t *off) {
+    char msg[64];
+    int l;
+    if (*off != 0) 
         return 0;
-
-    length = snprintf(message, sizeof(message), "System uptime: %lu seconds\n", uptime_seconds);
-    if (length > buffer_length)
-        length = buffer_length;
-
-    if (copy_to_user(buffer, message, length))
+    l = snprintf(msg, sizeof(msg), "Uptime: %llu seconds\n", (unsigned long long)ktime_get_seconds());
+    
+    if (l > len) 
+        l = len;
+      
+    if (copy_to_user(buf, msg, l)) 
         return -EFAULT;
-
-    *offset += length;
-    return length;
+        
+    *off += l;
+    return l;
 }
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 6, 0)
 static const struct proc_ops proc_file_ops = {
