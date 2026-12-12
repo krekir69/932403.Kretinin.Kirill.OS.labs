@@ -71,11 +71,11 @@ static ssize_t proc_read(struct file *f, char __user *buf, size_t len, loff_t *o
 }
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 6, 0)
 static const struct proc_ops proc_file_ops = {
-    .proc_read = procfile_read,
+    .proc_read = proc_read,
 };
 #else
 static const struct file_operations proc_file_ops = {
-    .read = procfile_read,
+    .read = proc_read,
 };
 #endif
 static int __init tsulab_init(void) {
